@@ -1,0 +1,22 @@
+# Dane pośrednie
+/events.csv
+
+# Skompilowane programy
+/generator
+/analizator
+
+# Wygenerowane wykresy
+/h*.png
+/h*.pdf
+
+# Lokalne ustawienia VS Code
+/.vscode/
+
+# Treść zadania rekrutacyjnego
+/Zadanie wstępne z analizy danych*
+
+# Archiwum pomocnicze
+/wykresy_cern.tar.gz
+
+# Prezentacja w pptx
+/Prezentacja.pptx
