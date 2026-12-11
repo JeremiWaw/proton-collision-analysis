@@ -1,6 +1,6 @@
 #include "TFile.h"
 #include "TH1D.h"
-#include "TCanvas.h" // powierzchnia do rysowania
+#include "TCanvas.h" // Plotting canvas
 #include <iostream>
 #include <string>
 #include "TLegend.h"
@@ -13,20 +13,20 @@ void draw_one(TFile& file, const char* name, const char* title, const char* xTit
     auto* h = file.Get<TH1D>(name);
 
     if (h == nullptr) {
-        std::cerr << "Nie znaleziono histogramu: " << name << '\n';
+        std::cerr << "Histogram not found: " << name << '\n';
         return;
     }
 
     TCanvas canvas("canvas", "Histogram", 1000, 700);
 
-    // Układ wykresu
+    // Plot layout
     canvas.SetLeftMargin(0.16);
     canvas.SetRightMargin(0.06);
     canvas.SetBottomMargin(0.14);
     canvas.SetTopMargin(0.18);
     canvas.SetTicks(1, 1);
 
-    // Opisy
+    // Axis labels and title
     h->SetTitle(title);
     h->GetXaxis()->SetTitle(xTitle);
     h->GetYaxis()->SetTitle(yTitle);
@@ -34,7 +34,7 @@ void draw_one(TFile& file, const char* name, const char* title, const char* xTit
     h->GetYaxis()->SetTitleOffset(1.5);
     h->SetStats(0);
 
-    // Styl histogramu
+    // Histogram style
     h->SetLineColor(kBlue + 1);
     h->SetLineWidth(1);
     h->SetFillStyle(0);
@@ -44,13 +44,13 @@ void draw_one(TFile& file, const char* name, const char* title, const char* xTit
 
     h->Draw("HIST");
 
-    // Informacja o symulacji
+    // Simulation annotation
     TLatex info;
     info.SetNDC();
     info.SetTextSize(0.026);
     info.DrawLatex(0.16, 0.87, "PYTHIA 8 | pp, #sqrt{s} = 13.6 TeV");
 
-    // Legenda
+    // Legend
     TLegend legend(0.64, 0.84, 0.94, 0.89);
     legend.AddEntry(h, particleLabel, "l");
     legend.SetTextSize(0.023);
@@ -58,7 +58,7 @@ void draw_one(TFile& file, const char* name, const char* title, const char* xTit
     legend.SetFillStyle(0);
     legend.Draw();
 
-    // Zapis
+    // Export
     std::string filename(name);
     canvas.SaveAs((filename + ".png").c_str());
     canvas.SaveAs((filename + ".pdf").c_str());
@@ -67,10 +67,10 @@ void draw_one(TFile& file, const char* name, const char* title, const char* xTit
 
 void draw_plots(){
 
-    TFile file("analysis.root", "READ"); // otwarcie pliku do odczytu
+    TFile file("analysis.root", "READ"); // Open input file
 
     if (file.IsZombie()) {
-        std::cerr << "Nie mozna otworzyc analysis.root\n";
+        std::cerr << "Cannot open analysis.root\n";
         return;
     }
 
