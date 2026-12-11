@@ -28,6 +28,16 @@ The sample contains 23,927,596 final-state particles, including 11,426,670 charg
 
 [Full presentation with methodology, results and all 32 histograms (PDF, in Polish)](Symulacja_i_analiza_zderzen_pp_13.6_TeV.pdf).
 
+## Example plots
+
+Both plots show charged particles from the simulated sample, using logarithmic Y axes.
+
+| Transverse momentum | Multiplicity per event |
+| --- | --- |
+| ![Charged-particle transverse momentum histogram](docs/plots/transverse-momentum.png) | ![Charged-particle multiplicity histogram](docs/plots/multiplicity.png) |
+
+Original plots extracted from the project presentation.
+
 ## Requirements
 
 - C++17-compatible compiler (e.g. GCC)
