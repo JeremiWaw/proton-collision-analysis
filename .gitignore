@@ -1,22 +1,22 @@
-# Dane pośrednie
+# Intermediate data
 /events.csv
 
-# Skompilowane programy
+# Compiled executables
 /generator
 /analizator
 
-# Wygenerowane wykresy
+# Generated plots
 /h*.png
 /h*.pdf
 
-# Lokalne ustawienia VS Code
+# Local VS Code settings
 /.vscode/
 
-# Treść zadania rekrutacyjnego
+# Original assignment
 /Zadanie wstępne z analizy danych*
 
-# Archiwum pomocnicze
+# Auxiliary archive
 /wykresy_cern.tar.gz
 
-# Prezentacja w pptx
+# Presentation source (PPTX)
 /Prezentacja.pptx
