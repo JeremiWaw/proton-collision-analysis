@@ -1,31 +1,31 @@
-#include <fstream> // otwieranie i odczytywanie plików
-#include <string> // przechowywanie wiersza tekstu
-#include <iostream> // wypisywanie komunikatów o błędach
-#include <sstream> // traktowanie stringa jako strumienia wejściowego
-#include "TH1D.h" // jednowymiarowy histogram ROOT, który dzieli dane na biny i zlicza, ile wartości wpadło do każdego z nich
-#include "TFile.h" // zapisywanie histogramów do pliku ROOT
-#include <cmath> // std::abs i std::acos
+#include <fstream> // File input
+#include <string> // Text storage
+#include <iostream> // Error reporting
+#include <sstream> // String input streams
+#include "TH1D.h" // ROOT one-dimensional histogram
+#include "TFile.h" // ROOT file output
+#include <cmath> // std::abs and std::acos
 #include <vector>
 
 int main(){
 
-    std::ifstream file("events.csv"); // strumień wejściowy z danymi z generatora
+    std::ifstream file("events.csv"); // Input stream for generated data
 
     if (!file) {
-        std::cerr << "Nie mozna otworzyc events.csv\n";
+        std::cerr << "Cannot open events.csv\n";
         return 1;
     }
 
     std::string line;
 
-    if(!std::getline(file, line)) return 1; // pomijamy nagłówek; jeśli nie da się go odczytać, plik jest pusty
+    if(!std::getline(file, line)) return 1; // Skip CSV header; exit if it cannot be read
 
-    // definicje histogramów
+    // Histogram definitions
 
-    TH1D hPt_ch("hPt_ch", "Charged particles pT", 100, 0, 10); // pT: 0-10 GeV/c (100 binów)
-    TH1D hEta_ch("hEta_ch", "Charged particles eta", 100, -5, 5); // η: −5 do 5 (100 binów)
-    TH1D hPhi_ch("hPhi_ch", "Charged particles abs(phi)", 64, 0, std::acos(-1.0)); // |φ|: 0-π (64 biny)
-    TH1D hN_ch("hN_ch", "Charged particles multiplicity", 400, 0, 400); // N: 0-400 (400 binów)
+    TH1D hPt_ch("hPt_ch", "Charged particles pT", 100, 0, 10); // pT: 0-10 GeV/c (100 bins)
+    TH1D hEta_ch("hEta_ch", "Charged particles eta", 100, -5, 5); // η: −5 do 5 (100 bins)
+    TH1D hPhi_ch("hPhi_ch", "Charged particles abs(phi)", 64, 0, std::acos(-1.0)); // |φ|: 0-π (64 bins)
+    TH1D hN_ch("hN_ch", "Charged particles multiplicity", 400, 0, 400); // N: 0-400 (400 bins)
 
     TH1D hPt_pip("hPt_pip", "Positive pions pT", 100, 0, 10);
     TH1D hEta_pip("hEta_pip", "Positive pions eta", 100, -5, 5);
@@ -62,7 +62,7 @@ int main(){
     TH1D hPhi_all("hPhi_all", "All final particles abs(phi)", 64, 0, std::acos(-1.0));
     TH1D hN_all("hN_all", "All final particles multiplicity", 400, 0, 400);
 
-    // liczniki cząstek w każdym zdarzeniu (do histogramów krotności)
+    // Per-event particle counts for multiplicity histograms
 
     std::vector<int> nCharged(100000, 0);
     std::vector<int> nPip(100000, 0);
@@ -73,10 +73,10 @@ int main(){
     std::vector<int> nPbar(100000, 0);
     std::vector<int> nAll(100000, 0);
 
-    // przechodzimy wiersz po wierszu
+    // Process the CSV line by line
 
     while(std::getline(file, line)){
-        std::istringstream row(line); // traktujemy line jako strumień o nazwie row
+        std::istringstream row(line); // Parse the line using an input stream
         int event;
         int id;
         double charge;
@@ -85,23 +85,23 @@ int main(){
         double phi;
         char comma;
 
-        // odczyt wiersza z kontrolą poprawności
+        // Read and validate the row
         if(!(row >> event >> comma >> id >> comma >> charge >> comma >> pt >> comma >> eta >> comma >> phi)){
-            std::cerr << "Blad odczytu danych\n";
+            std::cerr << "Failed to read data\n";
             return 1;
         }
 
         if (event < 0 || event >= 100000) {
-            std::cerr << "Nieprawidlowy numer zdarzenia\n";
+            std::cerr << "Invalid event number\n";
             return 1;
         }
 
-        // wypełnianie odpowiednich histogramów
+        // Fill the corresponding histograms
 
-        if(charge != 0){ // tylko cząstki naładowane
-            hPt_ch.Fill(pt); // dodaje 1 do odpowiedniego binu
+        if(charge != 0){ // Charged particles only
+            hPt_ch.Fill(pt); // Increment the corresponding bin
             hEta_ch.Fill(eta);
-            hPhi_ch.Fill(std::abs(phi)); // |φ| mieści się w wymaganym przedziale od 0 do π, bez pomijania danych
+            hPhi_ch.Fill(std::abs(phi)); // Fold phi into the interval from 0 to pi
             nCharged[event]++;
         }
 
@@ -153,7 +153,7 @@ int main(){
         nAll[event]++;
     }
 
-    // wypełnianie histogramów krotności liczbą cząstek końcowych w każdym zdarzeniu
+    // Fill multiplicity histograms using per-event final-state particle counts
 
     for(int i = 0; i < 100000; i++){
         hN_ch.Fill(nCharged[i]);
@@ -166,9 +166,9 @@ int main(){
         hN_all.Fill(nAll[i]);
     }
 
-    TFile output("analysis.root", "RECREATE"); // plik wyjściowy z histogramami
+    TFile output("analysis.root", "RECREATE"); // Histogram output file
 
-    // zapisywanie histogramów
+    // Write histograms
 
     hPt_ch.Write();
     hEta_ch.Write();
